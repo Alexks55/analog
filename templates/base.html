@@ -1,0 +1,24 @@
+{% load static %}<!doctype html><html lang="ru"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1"><link rel="icon" type="image/svg+xml" href="{% static 'favicon.svg' %}"><meta name="theme-color" content="#190c10"><title>{% block title %}Аналог — объявления рядом{% endblock %}</title><link rel="stylesheet" href="{% static 'css/style.css' %}"><script src="{% static 'js/app.js' %}" defer></script></head><body>
+<svg class="svg-defs" xmlns="http://www.w3.org/2000/svg"><defs>
+<symbol id="i-search" viewBox="0 0 24 24"><circle cx="10.8" cy="10.8" r="7.3"/><path d="m16.2 16.2 4.8 4.8"/></symbol>
+<symbol id="i-heart" viewBox="0 0 24 24"><path d="M20.8 4.6a5.5 5.5 0 0 0-7.8 0L12 5.7l-1.1-1.1a5.5 5.5 0 0 0-7.8 7.8L12 21l8.8-8.6a5.5 5.5 0 0 0 0-7.8Z"/></symbol>
+<symbol id="i-chat" viewBox="0 0 24 24"><path d="M21 11.5a8.5 8.5 0 0 1-9 8.5 10 10 0 0 1-4-.8L3 21l1.5-5A9 9 0 1 1 21 11.5Z"/><path d="M8 10h8M8 14h5"/></symbol>
+<symbol id="i-pin" viewBox="0 0 24 24"><path d="M19 10c0 5-7 11-7 11S5 15 5 10a7 7 0 0 1 14 0Z"/><circle cx="12" cy="10" r="2.5"/></symbol>
+<symbol id="i-plus" viewBox="0 0 24 24"><path d="M12 5v14M5 12h14"/></symbol>
+<symbol id="i-user" viewBox="0 0 24 24"><circle cx="12" cy="8" r="4"/><path d="M4 22v-3a8 8 0 0 1 16 0v3"/></symbol>
+<symbol id="i-grid" viewBox="0 0 24 24"><rect x="3" y="3" width="6" height="6" rx="1"/><rect x="15" y="3" width="6" height="6" rx="1"/><rect x="3" y="15" width="6" height="6" rx="1"/><rect x="15" y="15" width="6" height="6" rx="1"/></symbol>
+<symbol id="i-car" viewBox="0 0 24 24"><path d="m5 7 2-4h10l2 4 2 3v8H3v-8Zm-2 3h18M5 18v3m14-3v3M6 14h2m8 0h2"/></symbol>
+<symbol id="i-home" viewBox="0 0 24 24"><path d="m2 11 10-9 10 9M5 9v12h14V9M9 21v-8h6v8"/></symbol>
+<symbol id="i-phone" viewBox="0 0 24 24"><rect x="6" y="2" width="12" height="20" rx="2"/><path d="M10 18h4"/></symbol>
+<symbol id="i-chair" viewBox="0 0 24 24"><path d="M6 12V5a3 3 0 0 1 3-3h6a3 3 0 0 1 3 3v7M3 9v9h18V9M3 13h18M6 18v4m12-4v4"/></symbol>
+<symbol id="i-shirt" viewBox="0 0 24 24"><path d="m8 3-6 4 3 5 3-2v11h8V10l3 2 3-5-6-4c0 4-8 4-8 0Z"/></symbol>
+<symbol id="i-bike" viewBox="0 0 24 24"><circle cx="5" cy="17" r="4"/><circle cx="19" cy="17" r="4"/><path d="m5 17 5-9 5 9H5m14 0-4-13h4M8 8h5"/></symbol>
+<symbol id="i-bag" viewBox="0 0 24 24"><rect x="3" y="7" width="18" height="14" rx="2"/><path d="M8 7V3h8v4M3 12h18m-9-2v5"/></symbol>
+<symbol id="i-toy" viewBox="0 0 24 24"><circle cx="12" cy="14" r="8"/><circle cx="5" cy="5" r="3"/><circle cx="19" cy="5" r="3"/><path d="M9 12v1m6-1v1m-5 4h4"/></symbol>
+</defs></svg>
+<a class="skip" href="#content">К содержимому</a>
+<div class="topbar"><div class="container topbar-inner"><span>Частные объявления</span><a href="{% url 'info' %}">Помощь и правила</a></div></div>
+<header class="header"><div class="container header-inner"><a class="brand" href="{% url 'home' %}" aria-label="Аналог — главная"><span class="brand-mark">а</span>аналог<span class="brand-dot">.</span></a><nav class="main-nav"><a href="{% url 'favorites' %}" class="nav-link" aria-label="Избранное">{% include 'market/icon.html' with icon='heart' %}<span>Избранное</span></a><a href="{% url 'inbox' %}" class="nav-link" aria-label="Сообщения">{% include 'market/icon.html' with icon='chat' %}<span>Сообщения</span>{% if unread_count %}<b class="counter">{{ unread_count }}</b>{% endif %}</a>{% if user.is_authenticated %}<a class="nav-profile" aria-label="Мой профиль" href="{{ user.get_absolute_url }}">{% include 'market/avatar.html' with person=user %}<span>{{ user.name }}</span></a>{% else %}<a class="nav-link" href="{% url 'login' %}" aria-label="Войти">{% include 'market/icon.html' with icon='user' %}<span>Войти</span></a>{% endif %}</nav><a class="button primary publish" aria-label="Разместить объявление" href="{% url 'listing_create' %}">{% include 'market/icon.html' with icon='plus' %}<span>Разместить объявление</span></a></div></header>
+<main id="content" class="container main">{% if messages %}<div class="page-messages" role="status">{% for message in messages %}<p class="notice {{ message.tags }}">{{ message }}</p>{% endfor %}</div>{% endif %}{% block content %}{% endblock %}</main>
+<footer class="container footer"><a class="brand small" href="{% url 'home' %}">аналог.</a><span>Покупки и продажи рядом.</span><a href="{% url 'info' %}">Правила и безопасность</a><span>© {% now 'Y' %}</span></footer>
+</body></html>
