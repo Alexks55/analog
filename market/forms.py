@@ -5,7 +5,7 @@ from PIL import Image, ImageOps, UnidentifiedImageError
 from django import forms
 from django.contrib.auth.forms import UserCreationForm
 from django.core.files.base import ContentFile
-from .models import User, Listing, Review, Report
+from .models import User, Listing, Message, Review, Report
 
 
 def clean_image(upload):
@@ -90,7 +90,7 @@ class ListingForm(forms.ModelForm):
     photos = MultiImages(
         label="Фотографии",
         required=False,
-        help_text="До 8 фотографий, каждая до 8 МБ. JPG, PNG или WebP.",
+        help_text="До 8 фотографий, каждая до 8 МБ. JPG, PNG или WebP. Можно выбирать по одной — они добавятся к уже выбранным.",
         widget=MultiInput(attrs={"accept": "image/jpeg,image/png,image/webp"}),
     )
 
@@ -116,6 +116,24 @@ class ListingForm(forms.ModelForm):
         if price > 999999999:
             raise forms.ValidationError("Максимальная цена — 999 999 999 ₽.")
         return price
+
+
+class MessageForm(forms.ModelForm):
+    class Meta:
+        model = Message
+        fields = ["body", "image"]
+
+    def clean_image(self):
+        f = self.cleaned_data.get("image")
+        return clean_image(f) if f and hasattr(f, "content_type") else f
+
+    def clean(self):
+        cleaned = super().clean()
+        body = (cleaned.get("body") or "").strip()
+        cleaned["body"] = body
+        if not body and not cleaned.get("image"):
+            raise forms.ValidationError("Напишите сообщение или прикрепите фотографию.")
+        return cleaned
 
 
 class ReviewForm(forms.ModelForm):

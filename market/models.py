@@ -132,12 +132,18 @@ class Message(models.Model):
         Conversation, on_delete=models.CASCADE, related_name="messages"
     )
     sender = models.ForeignKey(User, on_delete=models.CASCADE)
-    body = models.TextField(max_length=3000)
+    body = models.TextField(max_length=3000, blank=True)
+    image = models.ImageField(upload_to=image_path, blank=True)
     created_at = models.DateTimeField(auto_now_add=True)
     read_at = models.DateTimeField(null=True, blank=True)
 
     class Meta:
         ordering = ["created_at", "id"]
+        constraints = [
+            models.CheckConstraint(
+                condition=Q(body__gt="") | Q(image__gt=""), name="message_body_or_image"
+            )
+        ]
 
 
 class Review(models.Model):

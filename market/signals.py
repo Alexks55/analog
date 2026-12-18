@@ -3,7 +3,7 @@
 from django.db import transaction
 from django.db.models.signals import pre_save, post_save, post_delete
 from django.dispatch import receiver
-from .models import User, Photo
+from .models import User, Photo, Message
 
 
 def delete_after_commit(field):
@@ -14,6 +14,11 @@ def delete_after_commit(field):
 
 @receiver(post_delete, sender=Photo)
 def photo_deleted(sender, instance, **kwargs):
+    delete_after_commit(instance.image)
+
+
+@receiver(post_delete, sender=Message)
+def message_deleted(sender, instance, **kwargs):
     delete_after_commit(instance.image)
 
 

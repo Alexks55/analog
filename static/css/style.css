@@ -1137,6 +1137,16 @@ details textarea {
   gap: 4px;
   margin-top: 5px;
 }
+.photo-previews .preview-item {
+  display: flex;
+  flex-direction: column;
+  gap: 5px;
+}
+.photo-previews .preview-item .preview-remove {
+  align-self: flex-start;
+  padding: 2px 7px;
+  font-size: 11px;
+}
 .auth-box {
   max-width: 430px;
   margin: 35px auto 50px;
@@ -1315,6 +1325,19 @@ details textarea {
   margin: 0 0 7px;
   font-size: 14px;
 }
+.chat-photo {
+  display: block;
+  margin: -4px -4px 7px;
+}
+.chat-photo img {
+  display: block;
+  width: 100%;
+  max-width: 320px;
+  max-height: 320px;
+  object-fit: cover;
+  border-radius: 8px;
+  background: #1c1014;
+}
 .chat-message time {
   font-size: 10px;
   color: #c0a3ab;
@@ -1323,22 +1346,96 @@ details textarea {
 }
 .message-form {
   display: flex;
-  gap: 12px;
-  padding: 17px;
+  gap: 10px;
+  padding: 14px 17px;
   border-top: 1px solid var(--line);
   flex-wrap: wrap;
   align-items: flex-end;
 }
-.message-form textarea {
+.message-form .field-errors,
+.message-image-preview {
+  width: 100%;
+}
+.message-image-preview {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+}
+.message-image-preview[hidden] {
+  display: none;
+}
+.message-image-preview img {
+  width: 64px;
+  height: 64px;
+  object-fit: cover;
+  border-radius: 8px;
+  border: 1px solid var(--line);
+}
+.preview-remove {
+  background: transparent;
+  border: 1px solid var(--line);
+  color: var(--muted);
+  border-radius: 6px;
+  padding: 4px 9px;
+  font-size: 12px;
+  cursor: pointer;
+}
+.preview-remove:hover {
+  color: var(--text);
+  border-color: var(--accent);
+}
+.attach-button {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 6px;
+  min-height: 46px;
+  padding: 0 12px;
+  border: 1px solid var(--line);
+  border-radius: 8px;
+  background: #1c1014;
+  color: #d9bdc6;
+  font-size: 12px;
+  cursor: pointer;
+}
+.attach-button:hover,
+.attach-button:focus-within {
+  border-color: var(--accent);
+}
+.attach-button .icon {
+  width: 18px;
+  height: 18px;
+}
+.message-input-wrap {
   flex: 1;
-  min-height: 50px;
-  height: 50px;
-  max-height: 150px;
+  min-width: 140px;
+  display: flex;
+  flex-direction: column;
+  gap: 4px;
+}
+.message-form textarea {
+  width: 100%;
+  min-height: 46px;
+  height: 46px;
+  max-height: 160px;
   padding: 12px;
   background: #1c1014;
+  resize: none;
+  overflow-y: hidden;
+  line-height: 1.45;
 }
-.message-form .field-errors {
-  width: 100%;
+.message-form > .button {
+  min-height: 46px;
+}
+.chat-hint {
+  font-size: 10px;
+  color: var(--muted);
+  padding-left: 2px;
+}
+@media (pointer: coarse) {
+  .chat-hint {
+    display: none;
+  }
 }
 .chat-start {
   margin: auto;
@@ -2077,6 +2174,12 @@ details textarea {
   }
   .message-form textarea {
     font-size: 13px;
+  }
+  .attach-button {
+    padding: 0 10px;
+  }
+  .attach-button span {
+    display: none;
   }
   .prose h1 {
     font-size: 33px;

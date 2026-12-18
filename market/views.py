@@ -21,12 +21,19 @@ from .models import (
     Photo,
     Favorite,
     Conversation,
-    Message,
     Review,
     Report,
     RateBucket,
 )
-from .forms import SignupForm, ProfileForm, ListingForm, ReviewForm, ReportForm, SearchForm
+from .forms import (
+    SignupForm,
+    ProfileForm,
+    ListingForm,
+    MessageForm,
+    ReviewForm,
+    ReportForm,
+    SearchForm,
+)
 
 
 def limited(scope, limit, seconds=60):
@@ -379,15 +386,20 @@ def inbox(request, pk=None):
     error = None
     if active:
         if request.method == "POST":
-            body = request.POST.get("body", "").strip()
-            if not body or len(body) > 3000:
-                error = "Напишите сообщение от 1 до 3000 символов."
-            elif active.listing.status == "hidden":
+            form = MessageForm(request.POST, request.FILES)
+            if active.listing.status == "hidden":
                 error = "Переписка по скрытому объявлению приостановлена."
-            else:
-                Message.objects.create(conversation=active, sender=request.user, body=body)
+            elif form.is_valid():
+                message = form.save(commit=False)
+                message.conversation = active
+                message.sender = request.user
+                message.save()
                 Conversation.objects.filter(pk=active.pk).update(updated_at=timezone.now())
                 return redirect("conversation", pk=active.pk)
+            else:
+                error = " ".join(
+                    msg for messages in form.errors.values() for msg in messages
+                )
         active.messages.exclude(sender=request.user).filter(read_at__isnull=True).update(
             read_at=timezone.now()
         )

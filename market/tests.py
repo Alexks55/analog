@@ -1,5 +1,6 @@
 import tempfile
 from io import BytesIO
+from pathlib import Path
 from PIL import Image
 from django.test import TestCase, Client, override_settings
 from django.core.files.uploadedfile import SimpleUploadedFile
@@ -147,6 +148,21 @@ class MarketTests(TestCase):
         with Image.open(item.cover.image.path) as image:
             self.assertEqual(image.format, "JPEG")
 
+    def test_create_listing_with_multiple_photos(self):
+        self.client.force_login(self.seller)
+        second = self.image()
+        second.name = "second.png"
+        response = self.client.post(
+            "/new/", self.payload(photos=[self.image(), second]), format="multipart"
+        )
+        self.assertEqual(response.status_code, 302)
+        item = Listing.objects.get(title="Новая лампа")
+        self.assertEqual(item.photos.count(), 2)
+        self.assertEqual(
+            [p.position for p in item.photos.all()],
+            [0, 1],
+        )
+
     def test_requires_photo_and_rejects_bad_upload(self):
         self.client.force_login(self.seller)
         response = self.client.post("/new/", self.payload(photos=[]))
@@ -235,11 +251,48 @@ class MarketTests(TestCase):
         conv = self.chat()
         url = reverse("conversation", args=[conv.pk])
         self.client.force_login(self.buyer)
-        self.assertContains(self.client.post(url, {"body": " "}), "от 1 до 3000")
+        self.assertContains(
+            self.client.post(url, {"body": " "}), "Напишите сообщение или прикрепите фотографию"
+        )
+        self.assertContains(self.client.post(url, {"body": "я" * 3001}), "3000")
         self.client.post(url, {"body": "<script>alert(1)</script>"})
         response = self.client.get(url)
         self.assertContains(response, "&lt;script&gt;")
         self.assertNotContains(response, "<script>alert(1)</script>")
+
+    def test_message_photo_with_caption_and_photo_only(self):
+        conv = self.chat()
+        url = reverse("conversation", args=[conv.pk])
+        self.client.force_login(self.buyer)
+        response = self.client.post(url, {"body": "  Вот состояние  ", "image": self.image()})
+        self.assertEqual(response.status_code, 302)
+        with_caption = conv.messages.last()
+        self.assertEqual(with_caption.body, "Вот состояние")
+        self.assertTrue(with_caption.image.name.endswith(".jpg"))
+        self.assertContains(self.client.get(url), with_caption.image.url)
+
+        self.client.post(url, {"body": "", "image": self.image()})
+        photo_only = conv.messages.last()
+        self.assertEqual(photo_only.body, "")
+        self.assertTrue(photo_only.image)
+        self.assertContains(self.client.get(url), photo_only.image.url)
+        self.assertContains(self.client.get(reverse("inbox")), "Фотография")
+
+    def test_message_invalid_image_and_cleanup_on_conversation_delete(self):
+        conv = self.chat()
+        url = reverse("conversation", args=[conv.pk])
+        self.client.force_login(self.buyer)
+        bad = SimpleUploadedFile("evil.svg", b"<svg onload=alert(1)>", content_type="image/svg+xml")
+        before = conv.messages.count()
+        self.assertContains(self.client.post(url, {"body": "", "image": bad}), "JPG, PNG или WebP")
+        self.assertEqual(conv.messages.count(), before)
+
+        self.client.post(url, {"body": "", "image": self.image()})
+        image_path = conv.messages.last().image.path
+        self.assertTrue(Path(image_path).exists())
+        with self.captureOnCommitCallbacks(execute=True):
+            conv.delete()
+        self.assertFalse(Path(image_path).exists())
 
     def test_phone_privacy(self):
         url = reverse("phone", args=[self.item.pk])
